@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;
+  --background: #eef4fb;
+  --foreground: #242424;
+  --card: #ffffff;
+  --card-foreground: #242424;
+  --primary: #002c83;
+  --primary-foreground: #ffffff;
+  --secondary: #e4eefa;
+  --secondary-foreground: #002c83;
+  --muted: #f3f7fc;
+  --muted-foreground: #575757;
+  --destructive: #b3261e;
+  --border: #d9e2ec;
+  --ring: #0aa5df;
+  /* Marca Rei Auto Parts */
+  --brand: #0aa5df;
+  --brand-light: #82dcff;
+  --graphite: #363636;
+  --machine-a: #1746ad;
+  --machine-b: #0aa5df;
+  --series-neutral: #575757;
+}
+
+@theme inline {
+  --font-sans: 'Montserrat Variable', 'Segoe UI', sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-light: var(--brand-light);
+  --color-graphite: var(--graphite);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+.dark {
+  --background: #15171a;
+  --foreground: #f0f2f5;
+  --card: #1f2226;
+  --card-foreground: #f0f2f5;
+  --primary: #82dcff;
+  --primary-foreground: #002c83;
+  --secondary: #2b3138;
+  --secondary-foreground: #82dcff;
+  --muted: #262a2f;
+  --muted-foreground: #a9afb8;
+  --destructive: #ff9a90;
+  --border: #363b42;
+  --ring: #0aa5df;
+  --machine-a: #4069dc;
+  --machine-b: #0aa5df;
+  --series-neutral: #a9afb8;
+}
