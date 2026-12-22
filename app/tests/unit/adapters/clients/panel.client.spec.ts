@@ -30,6 +30,14 @@ describe('PanelClient', () => {
     await client.getDosingSummary(ALL);
     await client.getDosingSeries(ALL, 'coal');
     await client.listBatches(QUERY, 3, 50);
+    await client.getFlow(ALL);
+    await client.getComponentSeries(QUERY);
+    await client.getProductionPace(ALL);
+    await client.getRecipes(ALL);
+    await client.getAlarms(QUERY, null);
+    await client.getAlarms(QUERY, 'Areia de retorno');
+    await client.getAlarmSeries(QUERY, 'VICK', 'Q60');
+    await client.getAlarmSeries(ALL, null, null);
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
       '/api/health',
       '/api/sync-status',
@@ -39,6 +47,14 @@ describe('PanelClient', () => {
       `/api/dosing/summary?${PERIOD}`,
       `/api/dosing/series?${PERIOD}&component=coal`,
       `/api/batches?${PERIOD}&page=3&page_size=50&machine=VICK&mixer=MT-1`,
+      `/api/flow?${PERIOD}`,
+      `/api/consumption/components?${PERIOD}&granularity=week&machine=VICK&mixer=MT-1`,
+      `/api/production/pace?${PERIOD}`,
+      `/api/recipes?${PERIOD}`,
+      `/api/alarms?${PERIOD}`,
+      `/api/alarms?${PERIOD}&area=Areia+de+retorno`,
+      `/api/alarms/series?${PERIOD}&granularity=week&area=VICK&tag=Q60`,
+      `/api/alarms/series?${PERIOD}`,
     ]);
   });
 

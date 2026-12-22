@@ -21,7 +21,7 @@ export function SelectField({ label, value, options, onChange, className }: Sele
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
-          'h-10 rounded-md bg-white px-2 text-sm font-semibold text-[#242424]',
+          'h-10 rounded-md bg-secondary px-2 text-sm font-semibold text-foreground',
           className,
         )}
       >

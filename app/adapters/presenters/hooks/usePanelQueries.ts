@@ -78,3 +78,57 @@ export function useBatches(query: PanelQueryDto, page: number) {
     queryFn: () => listBatchesUseCase.execute(query, page),
   });
 }
+
+export function useFlow(query: PanelQueryDto) {
+  const { getFlowUseCase } = useDependencies();
+  return useQuery({
+    ...LIVE,
+    queryKey: [QUERY_KEYS.flow, query],
+    queryFn: () => getFlowUseCase.execute(query),
+  });
+}
+
+export function useComponentSeries(query: PanelQueryDto) {
+  const { getComponentSeriesUseCase } = useDependencies();
+  return useQuery({
+    ...LIVE,
+    queryKey: [QUERY_KEYS.componentSeries, query],
+    queryFn: () => getComponentSeriesUseCase.execute(query),
+  });
+}
+
+export function useProductionPace(query: PanelQueryDto) {
+  const { getProductionPaceUseCase } = useDependencies();
+  return useQuery({
+    ...LIVE,
+    queryKey: [QUERY_KEYS.pace, query],
+    queryFn: () => getProductionPaceUseCase.execute(query),
+  });
+}
+
+export function useRecipes(query: PanelQueryDto) {
+  const { getRecipesUseCase } = useDependencies();
+  return useQuery({
+    ...LIVE,
+    queryKey: [QUERY_KEYS.recipes, query],
+    queryFn: () => getRecipesUseCase.execute(query),
+  });
+}
+
+export function useAlarms(query: PanelQueryDto, area: string | null) {
+  const { getAlarmsUseCase } = useDependencies();
+  return useQuery({
+    ...LIVE,
+    queryKey: [QUERY_KEYS.alarms, query, area],
+    queryFn: () => getAlarmsUseCase.execute(query, area),
+  });
+}
+
+export function useAlarmSeries(query: PanelQueryDto, area: string | null, tag: string | null) {
+  const { getAlarmSeriesUseCase } = useDependencies();
+  return useQuery({
+    ...LIVE,
+    queryKey: [QUERY_KEYS.alarmSeries, query, area, tag],
+    queryFn: () => getAlarmSeriesUseCase.execute(query, area, tag),
+  });
+}

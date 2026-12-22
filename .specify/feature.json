@@ -1,4 +1,4 @@
 {
-  "active": "specs/001-dosagem-e-consumo",
-  "title": "Dosagem e consumo: tela de acompanhamento da areia e da moldagem, bateladas e saúde do sistema, com filtros de mês, ano ou período guardados na URL. Fora: tolerância, alarmes, autenticação."
+  "active": "specs/002-novas-telas",
+  "title": "Telas de visão geral, produção, dosagem, consumo, receitas e alarmes, com novo visual. Fora: tolerância, autenticação."
 }

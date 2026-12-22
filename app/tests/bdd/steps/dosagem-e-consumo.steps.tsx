@@ -29,6 +29,6 @@ Then('o período mostrado é {string}', async function (period: string) {
   await screen.findByText(new RegExp(`^${period}\\.`));
 });
 
-Then('o gráfico de moldes mostra o valor {string}', async function (value: string) {
-  within(await screen.findByRole('region', { name: 'Moldes' })).getByText(value);
+Then('o caminho da areia mostra {string}', async function (value: string) {
+  within(await screen.findByRole('region', { name: 'Caminho da areia' })).getByText(value);
 });

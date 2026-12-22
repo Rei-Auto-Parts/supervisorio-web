@@ -31,6 +31,7 @@ export function TrendChart({
   const values = rows.map((row) => row.values[name] ?? null);
   const empty = values.every((value) => value === null);
   const ticks = lineTicks(showZero ? [...values, 0] : values);
+  const span = (ticks[ticks.length - 1] ?? 1) - (ticks[0] ?? 0);
   const labels = values.map((value) => (value === null ? '' : format(value)));
   return (
     <figure className="flex min-w-0 flex-col gap-1">
@@ -77,7 +78,7 @@ export function TrendChart({
                 content={({ x, y, index = 0 }) => (
                   <text
                     x={Number(x)}
-                    y={Number(y) + (isValley(values, index) ? 20 : -10)}
+                    y={Number(y) + (isValley(values, index, span) ? 20 : -10)}
                     textAnchor="middle"
                     fill="var(--foreground)"
                     fontSize={12}

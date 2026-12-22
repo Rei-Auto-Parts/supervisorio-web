@@ -22,25 +22,25 @@ const GRANULARITY_LABELS: Readonly<Record<Granularity, TextKey>> = {
   year: 'granularityYear',
 };
 
+export type PanelFilterName = 'machine' | 'mixer' | 'granularity';
+
 interface FilterBarProps {
   readonly title: string;
   readonly options: OptionsDto;
   readonly state: PanelFilterState;
-  readonly showGranularity?: boolean;
+  /** Filtros que fazem sentido na tela; periodo aparece sempre. */
+  readonly shows: readonly PanelFilterName[];
 }
 
-export function FilterBar({ title, options, state, showGranularity = true }: FilterBarProps) {
+export function FilterBar({ title, options, state, shows }: FilterBarProps) {
   const { filter, change } = state;
   const machines = options.machines.filter(
     (machine) => machine.active || machine.name === filter.machine,
   );
   return (
-    <section
-      aria-label={t('filtersLabel')}
-      className="bg-gradient-to-b from-[#0c6f9d] to-[#0a6590] text-white"
-    >
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-3 px-4 py-4 sm:px-8">
-        <h1 className="text-2xl font-bold">{title}</h1>
+    <section aria-label={t('filtersLabel')} className="bg-card border-b">
+      <div className="flex flex-col gap-4 px-4 py-4 sm:px-8 sm:py-5">
+        <h1 className="text-[28px] leading-none font-bold tracking-tight">{title}</h1>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <SegmentedControl
             label={t('periodLabel')}
@@ -55,25 +55,29 @@ export function FilterBar({ title, options, state, showGranularity = true }: Fil
             valid={state.valid}
             onChange={change}
           />
-          <SegmentedControl<string | null>
-            label={t('machineLabel')}
-            options={[
-              { value: null, label: t('all') },
-              ...machines.map(({ name }) => ({ value: name, label: name })),
-            ]}
-            value={filter.machine}
-            onChange={(machine) => change({ machine })}
-          />
-          <SegmentedControl<string | null>
-            label={t('mixerLabel')}
-            options={[
-              { value: null, label: t('both') },
-              ...options.mixers.map((name) => ({ value: name, label: name })),
-            ]}
-            value={filter.mixer}
-            onChange={(mixer) => change({ mixer })}
-          />
-          {showGranularity && (
+          {shows.includes('machine') && (
+            <SegmentedControl<string | null>
+              label={t('machineLabel')}
+              options={[
+                { value: null, label: t('all') },
+                ...machines.map(({ name }) => ({ value: name, label: name })),
+              ]}
+              value={filter.machine}
+              onChange={(machine) => change({ machine })}
+            />
+          )}
+          {shows.includes('mixer') && (
+            <SegmentedControl<string | null>
+              label={t('mixerLabel')}
+              options={[
+                { value: null, label: t('both') },
+                ...options.mixers.map((name) => ({ value: name, label: name })),
+              ]}
+              value={filter.mixer}
+              onChange={(mixer) => change({ mixer })}
+            />
+          )}
+          {shows.includes('granularity') && (
             <SelectField
               label={t('granularityLabel')}
               value={filter.granularity ?? ''}

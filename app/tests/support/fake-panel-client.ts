@@ -1,5 +1,6 @@
 import type { ConsumptionSeriesDto } from '../../core/domain/dtos/consumption.dto';
 import type { ComponentDosingDto } from '../../core/domain/dtos/dosing.dto';
+import type { AlarmsDto, ProductionPaceDto, RecipeDto } from '../../core/domain/dtos/insights.dto';
 import type { OptionsDto } from '../../core/domain/dtos/options.dto';
 import type { PanelQueryDto } from '../../core/domain/dtos/panel-query.dto';
 import type { IPanelClient } from '../../interfaces/adapters/clients/i-panel.client';
@@ -51,6 +52,107 @@ const SERIES: ConsumptionSeriesDto = {
     { bucket: '2026-11-26', machine: 'VICK', molds: 306, batches: 220, sandKg: 125_000 },
     { bucket: '2026-11-27', machine: 'FBO-XII', molds: 0, batches: 0, sandKg: 0 },
     { bucket: '2026-11-27', machine: 'VICK', molds: 222, batches: 110, sandKg: 400 },
+  ],
+};
+
+const PACE: ProductionPaceDto = {
+  machines: [
+    {
+      machine: 'FBO-XII',
+      typicalIntervalS: 40,
+      slowIntervalS: 73,
+      pauses: 3,
+      pauseMinutes: 130,
+    },
+    { machine: 'VICK', typicalIntervalS: null, slowIntervalS: null, pauses: 0, pauseMinutes: 0 },
+  ],
+  cells: [
+    { machine: 'FBO-XII', weekday: 5, hour: 8, moldsPerHour: 88 },
+    { machine: 'FBO-XII', weekday: 5, hour: 9, moldsPerHour: 11 },
+  ],
+  classes: [
+    { machine: 'FBO-XII', fromMinutes: 5, toMinutes: 15, pauses: 2, minutes: 20 },
+    { machine: 'FBO-XII', fromMinutes: 240, toMinutes: null, pauses: 1, minutes: 300 },
+  ],
+  longest: [
+    {
+      machine: 'FBO-XII',
+      startedAt: '2026-11-26T08:00:00',
+      endedAt: '2026-11-26T09:50:00',
+      minutes: 110,
+      alarm: 'FALHA ESTEIRA DO JATO DA FBO-XII',
+    },
+    {
+      machine: 'VICK',
+      startedAt: '2026-11-26T10:00:00',
+      endedAt: '2026-11-26T10:20:00',
+      minutes: 20,
+      alarm: null,
+    },
+  ],
+};
+
+const RECIPE: RecipeDto = {
+  recipe: 'RECEITA VICK',
+  mixer: 'MT-1',
+  batches: 60,
+  lastUsedAt: '2026-11-27T16:00:00',
+  typicalCycleS: 130,
+  sand: 485,
+  bentonite: 5,
+  importedBentonite: 0,
+  coal: 1.5,
+  dextrin: 0.4,
+  water: 13,
+  dryMixS: 0,
+  wetMixS: 60,
+  dischargeS: 17,
+};
+
+const TOTALS = { faults: 12, warnings: 30, flickers: 500, faultMinutes: 95 };
+const ALARMS: Omit<AlarmsDto, 'current' | 'previous'> = {
+  areas: [
+    { area: 'VICK', faults: 8, warnings: 0, faultMinutes: 60 },
+    { area: 'Areia de retorno', faults: 0, warnings: 30, faultMinutes: 0 },
+  ],
+  ranking: [
+    {
+      tag: 'SILO_2',
+      message: 'NÍVEL ALTO SILO 2',
+      kind: 'warning',
+      area: 'Areia de retorno',
+      occurrences: 30,
+      minutes: 31,
+      typicalS: 61,
+      lastAt: '2026-11-27T08:00:00',
+    },
+    {
+      tag: 'Q60',
+      message: 'DISJUNTOR MOTOR Q60',
+      kind: 'fault',
+      area: 'VICK',
+      occurrences: 8,
+      minutes: 60,
+      typicalS: null,
+      lastAt: '2026-11-27T08:00:00',
+    },
+  ],
+  cells: [{ weekday: 5, hour: 8, faults: 12 }],
+  open: [
+    {
+      tag: 'UPS2',
+      message: 'UPS2 BATERIA DESCONECTADA',
+      kind: 'warning',
+      area: 'Misturador MT-2',
+      startedAt: '2026-11-26T13:03:34',
+    },
+    {
+      tag: 'B8',
+      message: 'BOTÃO DE EMERGÊNCIA',
+      kind: 'fault',
+      area: 'FBO-XII',
+      startedAt: '2026-11-26T13:03:34',
+    },
   ],
 };
 
@@ -144,6 +246,117 @@ export class FakePanelClient implements IPanelClient {
       { granularity: 'day' as const, points: this.empty ? [] : points },
       query,
       component,
+    );
+  }
+
+  getFlow(query: PanelQueryDto) {
+    const link = (mixer: string, machine: string, sandKg: number) => ({
+      mixer,
+      machine,
+      batches: 1,
+      sandKg,
+    });
+    return this.answer(
+      'flow',
+      this.empty
+        ? []
+        : [
+            link('MT-1', 'FBO-XII', 1_300_000),
+            link('MT-1', 'VICK', 1_200_000),
+            link('MT-2', 'VICK', 1_400_000),
+            link('MT-2', 'FBO-XII', 0),
+          ],
+      query,
+    );
+  }
+
+  getComponentSeries(query: PanelQueryDto) {
+    const point = (bucket: string, component: string, total: number) => ({
+      bucket,
+      machine: 'VICK',
+      component,
+      total,
+    });
+    return this.answer(
+      'componentSeries',
+      {
+        granularity: 'day' as const,
+        points: this.empty
+          ? []
+          : [
+              point('2026-11-26', 'sand', 113_000),
+              point('2026-11-27', 'sand', 99_000),
+              point('2026-11-26', 'water', 640),
+              point('2026-11-27', 'water', 615),
+            ],
+      },
+      query,
+    );
+  }
+
+  getProductionPace(query: PanelQueryDto) {
+    const nothing: ProductionPaceDto = { machines: [], cells: [], classes: [], longest: [] };
+    return this.answer('pace', this.empty ? nothing : PACE, query);
+  }
+
+  getRecipes(query: PanelQueryDto) {
+    const change = {
+      changedAt: '2026-11-20T10:12:00',
+      recipe: 'RECEITA VICK',
+      mixer: 'MT-1',
+      parameter: 'sand',
+      before: 500,
+      after: 485,
+    };
+    return this.answer(
+      'recipes',
+      this.empty
+        ? { recipes: [], changes: [] }
+        : {
+            recipes: [
+              RECIPE,
+              { ...RECIPE, mixer: 'MT-2', batches: 20, water: 14, typicalCycleS: null },
+              { ...RECIPE, recipe: 'RECEITA FBO-XII', batches: 20 },
+            ],
+            changes: [
+              change,
+              { ...change, parameter: 'wet_mix', before: 60, after: 80 },
+              { ...change, parameter: 'desconhecido' },
+            ],
+          },
+      query,
+    );
+  }
+
+  getAlarms(query: PanelQueryDto, area: string | null) {
+    const { period } = query;
+    const nothing = { areas: [], ranking: [], cells: [], open: [] };
+    return this.answer(
+      'alarms',
+      {
+        current: { period, ...TOTALS },
+        previous: { period, ...TOTALS, faults: 10 },
+        ...(this.empty ? nothing : ALARMS),
+      },
+      query,
+      area,
+    );
+  }
+
+  getAlarmSeries(query: PanelQueryDto, area: string | null, tag: string | null) {
+    const point = { faults: 7, warnings: 21, faultMinutes: 60 };
+    return this.answer(
+      'alarmSeries',
+      {
+        granularity: 'day' as const,
+        points: [
+          { bucket: '2026-11-26', ...point },
+          { bucket: '2026-11-27', ...point, faults: 5 },
+        ],
+      },
+      query,
+      area,
+      tag,
     );
   }
 

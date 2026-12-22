@@ -15,7 +15,7 @@ export function SyncBadge() {
   const options = useOptions();
   const sync = useSyncStatus();
   return (
-    <div className="flex flex-wrap gap-x-4 text-sm text-[#e7e5e5]">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-white/80 lg:flex-col">
       {options.data?.lastDate != null && (
         <span>
           {t('dataUntil')} {formatDay(options.data.lastDate)}

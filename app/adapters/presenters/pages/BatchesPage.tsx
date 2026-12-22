@@ -55,7 +55,7 @@ function BatchesContent({ query }: { readonly query: PanelQueryDto }) {
 
 export function BatchesPage() {
   return (
-    <PanelPage title={t('batchesTitle')} showGranularity={false}>
+    <PanelPage title={t('batchesTitle')} shows={['machine', 'mixer']}>
       {(query) => <BatchesContent query={query} />}
     </PanelPage>
   );

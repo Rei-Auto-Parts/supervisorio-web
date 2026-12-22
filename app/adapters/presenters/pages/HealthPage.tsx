@@ -19,8 +19,8 @@ export function HealthPage() {
   const health = useHealth();
   const sync = useSyncStatus();
   return (
-    <main className="mx-auto flex max-w-[1500px] flex-col gap-4 px-4 py-6 sm:px-8">
-      <h1 className="text-2xl font-bold">{t('healthTitle')}</h1>
+    <main className="flex flex-col gap-5 px-4 py-6 sm:px-8">
+      <h1 className="text-[28px] leading-none font-bold tracking-tight">{t('healthTitle')}</h1>
       {health.data === undefined ? (
         <StateMessage query={health} />
       ) : (

@@ -5,8 +5,7 @@ Stack: React, Vite, TypeScript, TanStack Query, Tailwind CSS, shadcn/ui e Rechar
 nginx. Só conversa com a [supervisorio-api](https://github.com/Rei-Auto-Parts/supervisorio-api),
 sempre pelo caminho relativo `/api`.
 
-As regras estão em [`specs/001-dosagem-e-consumo/spec.md`](specs/001-dosagem-e-consumo/spec.md) e
-os princípios do projeto em [`.specify/project.md`](.specify/project.md).
+As regras estão em [`specs/`](specs/) e os princípios do projeto em [`.specify/project.md`](.specify/project.md).
 
 ## Desenvolvimento
 
@@ -33,7 +32,7 @@ Mudou a API? Com ela no ar, `make api-types` regenera `app/adapters/clients/api-
 1. **Serviço**: App com este repositório, branch `main`, caminho de build `/app`, build por
    `Dockerfile`, porta interna `80`.
 2. **Variável**: `API_URL` com o endereço interno da API, sem barra no fim. No Easypanel o nome
-   interno costuma ser `projeto_servico`, por exemplo `http://supervisorio_api:8000`.
+   interno costuma ser `projeto_servico`, por exemplo `http://apps_supervisorio-api:8000`.
 3. Trocar a variável não exige novo build; basta reiniciar o serviço.
 
 O painel não tem login: não publique o domínio na internet.

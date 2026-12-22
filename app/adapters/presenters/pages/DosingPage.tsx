@@ -1,55 +1,46 @@
 import type { PanelQueryDto } from '../../../core/domain/dtos/panel-query.dto';
-import { formatPeriod } from '../../../core/domain/models/format.model';
 import { t } from '../../../infra/tools/i18n.tool';
-import { ConsumptionPanels } from '../components/ConsumptionPanels';
 import { DeviationPanel } from '../components/DeviationPanel';
+import { DeviationRuler } from '../components/DeviationRuler';
 import { DosingTable } from '../components/DosingTable';
-import { KpiCards } from '../components/KpiCards';
 import { Panel } from '../components/Panel';
 import { StateMessage } from '../components/StateMessage';
-import {
-  useConsumptionSeries,
-  useConsumptionSummary,
-  useDosingSummary,
-} from '../hooks/usePanelQueries';
+import { useDosingSummary } from '../hooks/usePanelQueries';
 import { PanelPage } from '../layout/PanelPage';
 
+const MIXERS = ['MT-1', 'MT-2'] as const;
+
+/** Um misturador por vez, para comparar os dois lado a lado. */
+function MixerRuler({ query, mixer }: { readonly query: PanelQueryDto; readonly mixer: string }) {
+  const dosing = useDosingSummary({ ...query, mixer });
+  return dosing.data === undefined ? (
+    <StateMessage query={dosing} />
+  ) : (
+    <DeviationRuler name={mixer} components={dosing.data.current} />
+  );
+}
+
 function DosingContent({ query }: { readonly query: PanelQueryDto }) {
-  const summary = useConsumptionSummary(query);
-  const series = useConsumptionSeries(query);
   const dosing = useDosingSummary(query);
-  const allMixers = query.mixer === null;
+  const mixers = query.mixer === null ? MIXERS : [query.mixer];
   return (
     <>
-      {summary.data === undefined ? (
-        <StateMessage query={summary} />
+      <Panel title={t('rulerTitle')} hint={t('rulerHint')} stale={dosing.isPlaceholderData}>
+        <div className={mixers.length > 1 ? 'grid gap-x-12 gap-y-8 lg:grid-cols-2' : undefined}>
+          {mixers.map((mixer) => (
+            <MixerRuler key={mixer} query={query} mixer={mixer} />
+          ))}
+        </div>
+      </Panel>
+      {dosing.data === undefined ? (
+        <StateMessage query={dosing} />
       ) : (
         <>
-          <p className="text-muted-foreground text-sm">
-            {formatPeriod(summary.data.current.period)}. {t('comparedWith')}{' '}
-            {formatPeriod(summary.data.previous.period)}.
-          </p>
-          <KpiCards summary={summary.data} dosing={dosing.data} allMixers={allMixers} />
+          <DeviationPanel query={query} components={dosing.data.current} />
+          <Panel title={t('dosingTitle')} hint={t('dosingHint')} stale={dosing.isPlaceholderData}>
+            <DosingTable summary={dosing.data} />
+          </Panel>
         </>
-      )}
-      {series.data === undefined ? (
-        <StateMessage query={series} />
-      ) : (
-        <ConsumptionPanels
-          series={series.data}
-          allMixers={allMixers}
-          stale={series.isPlaceholderData}
-        />
-      )}
-      <Panel title={t('dosingTitle')} hint={t('dosingHint')} stale={dosing.isPlaceholderData}>
-        {dosing.data === undefined ? (
-          <StateMessage query={dosing} />
-        ) : (
-          <DosingTable summary={dosing.data} />
-        )}
-      </Panel>
-      {dosing.data !== undefined && (
-        <DeviationPanel query={query} components={dosing.data.current} />
       )}
     </>
   );

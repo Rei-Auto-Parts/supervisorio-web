@@ -4,6 +4,14 @@ import type {
   ConsumptionSummaryDto,
 } from '../../core/domain/dtos/consumption.dto';
 import type { DosingSeriesDto, DosingSummaryDto } from '../../core/domain/dtos/dosing.dto';
+import type {
+  AlarmsDto,
+  AlarmSeriesDto,
+  ComponentSeriesDto,
+  FlowLinkDto,
+  ProductionPaceDto,
+  RecipesDto,
+} from '../../core/domain/dtos/insights.dto';
 import type { OptionsDto } from '../../core/domain/dtos/options.dto';
 import type { PanelQueryDto } from '../../core/domain/dtos/panel-query.dto';
 import type { HealthDto, SyncStatusDto } from '../../core/domain/dtos/system-status.dto';
@@ -55,6 +63,48 @@ export class PanelClient implements IPanelClient {
     return this.get<Schemas['DosingSeriesResponse']>(
       '/dosing/series',
       this.params(query, { component, ...this.granularity(query) }),
+    );
+  }
+
+  getFlow(query: PanelQueryDto): Promise<readonly FlowLinkDto[]> {
+    return this.get<Schemas['FlowLinkDto'][]>('/flow', this.params(query));
+  }
+
+  getComponentSeries(query: PanelQueryDto): Promise<ComponentSeriesDto> {
+    return this.get<Schemas['ComponentSeriesDto']>(
+      '/consumption/components',
+      this.params(query, this.granularity(query)),
+    );
+  }
+
+  getProductionPace(query: PanelQueryDto): Promise<ProductionPaceDto> {
+    return this.get<Schemas['ProductionPaceDto']>('/production/pace', this.params(query));
+  }
+
+  getRecipes(query: PanelQueryDto): Promise<RecipesDto> {
+    return this.get<Schemas['RecipesDto']>('/recipes', this.params(query));
+  }
+
+  getAlarms({ period }: PanelQueryDto, area: string | null): Promise<AlarmsDto> {
+    return this.get<Schemas['AlarmsDto']>(
+      '/alarms',
+      new URLSearchParams({ ...period, ...(area === null ? {} : { area }) }),
+    );
+  }
+
+  getAlarmSeries(
+    query: PanelQueryDto,
+    area: string | null,
+    tag: string | null,
+  ): Promise<AlarmSeriesDto> {
+    return this.get<Schemas['AlarmSeriesDto']>(
+      '/alarms/series',
+      new URLSearchParams({
+        ...query.period,
+        ...this.granularity(query),
+        ...(area === null ? {} : { area }),
+        ...(tag === null ? {} : { tag }),
+      }),
     );
   }
 

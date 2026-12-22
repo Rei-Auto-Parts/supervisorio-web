@@ -10,4 +10,6 @@ export const MACHINE_COLORS: Readonly<Record<string, string>> = {
   'FBO-XII': 'var(--machine-a)',
   VICK: 'var(--machine-b)',
 };
+export const FAULT_COLOR = 'var(--fault)';
+export const WARNING_COLOR = 'var(--warning)';
 export const NEUTRAL_COLOR = 'var(--series-neutral)';

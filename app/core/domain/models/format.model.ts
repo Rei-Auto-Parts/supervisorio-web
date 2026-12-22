@@ -34,6 +34,17 @@ export function formatSigned(value: number | null, digits = 1, suffix = '%'): st
   return `${sign}${text}${suffix}`;
 }
 
+/** Duracao curta para leitura rapida: `45 s`, `12 min`, `3 h 20 min`. */
+export function formatMinutes(minutes: number | null): string {
+  if (minutes === null) return EMPTY;
+  if (minutes > 0 && minutes < 1) return `${formatNumber(minutes * 60)} s`;
+  const whole = Math.round(minutes);
+  if (whole < 60) return `${whole} min`;
+  const rest = whole % 60;
+  const hours = `${formatNumber(Math.floor(whole / 60))} h`;
+  return rest === 0 || whole >= 24 * 60 ? hours : `${hours} ${rest} min`;
+}
+
 export function formatDay(day: string): string {
   return `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`;
 }

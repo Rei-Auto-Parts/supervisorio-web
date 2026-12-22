@@ -28,6 +28,22 @@ export function changePct(
   return (now / before - 1) * 100;
 }
 
+export function changeOf(now: number, before: number): number | null {
+  return before === 0 ? null : (now / before - 1) * 100;
+}
+
+/** Soma por data, na ordem do eixo: a linha miuda dos indicadores. */
+export function totalsByBucket<P extends { readonly bucket: string }>(
+  points: readonly P[],
+  valueOf: (point: P) => number,
+): number[] {
+  const totals = new Map<string, number>();
+  for (const point of points) {
+    totals.set(point.bucket, (totals.get(point.bucket) ?? 0) + valueOf(point));
+  }
+  return [...totals.values()];
+}
+
 export interface SeriesRow {
   readonly bucket: string;
   readonly values: Readonly<Record<string, number | null>>;

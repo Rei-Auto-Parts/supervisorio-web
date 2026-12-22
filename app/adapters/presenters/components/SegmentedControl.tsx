@@ -21,7 +21,7 @@ export function SegmentedControl<V extends string | null>({
   return (
     <fieldset>
       <legend className="pb-1 text-sm font-semibold">{label}</legend>
-      <div className="flex overflow-hidden rounded-md bg-white">
+      <div className="flex overflow-hidden rounded-md bg-secondary">
         {options.map((option) => (
           <button
             key={option.value ?? ''}
@@ -29,9 +29,9 @@ export function SegmentedControl<V extends string | null>({
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}
             className={cn(
-              'h-10 cursor-pointer px-3 text-sm font-semibold whitespace-nowrap text-[#242424]',
-              'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#002c83]',
-              option.value === value ? 'bg-brand-light text-[#002c83]' : 'hover:bg-[#e4eefa]',
+              'h-10 cursor-pointer px-3 text-sm font-semibold whitespace-nowrap text-foreground',
+              'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+              option.value === value ? 'bg-primary text-primary-foreground' : 'hover:bg-border',
             )}
           >
             {option.label}

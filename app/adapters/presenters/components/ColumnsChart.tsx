@@ -12,6 +12,9 @@ interface ColumnsChartProps {
   readonly rows: readonly SeriesRow[];
   readonly series: readonly string[];
   readonly granularity: Granularity;
+  /** Cor por serie; sem ela, vale a cor da moldadora. */
+  readonly colors?: Readonly<Record<string, string>>;
+  readonly height?: number;
 }
 
 const TICK = { fontSize: 12, fill: 'var(--muted-foreground)' };
@@ -23,7 +26,14 @@ function barLabel(value: unknown): string {
 }
 
 /** Colunas por moldadora com o valor sempre escrito. Sem largura, o rotulo vira e o grafico rola. */
-export function ColumnsChart({ label, rows, series, granularity }: ColumnsChartProps) {
+export function ColumnsChart({
+  label,
+  rows,
+  series,
+  granularity,
+  colors = MACHINE_COLORS,
+  height = 320,
+}: ColumnsChartProps) {
   const [ref, available] = useElementWidth();
   const { width, vertical } = layoutBars(
     available,
@@ -39,7 +49,7 @@ export function ColumnsChart({ label, rows, series, granularity }: ColumnsChartP
             <span
               aria-hidden="true"
               className="size-3 rounded-sm"
-              style={{ background: MACHINE_COLORS[name] ?? NEUTRAL_COLOR }}
+              style={{ background: colors[name] ?? NEUTRAL_COLOR }}
             />
             {name}
           </span>
@@ -51,7 +61,7 @@ export function ColumnsChart({ label, rows, series, granularity }: ColumnsChartP
       <div ref={ref} className="overflow-x-auto" tabIndex={0} role="group" aria-label={label}>
         <BarChart
           width={width}
-          height={320}
+          height={height}
           data={[...rows]}
           barGap={2}
           barCategoryGap={5}
@@ -78,7 +88,7 @@ export function ColumnsChart({ label, rows, series, granularity }: ColumnsChartP
               key={name}
               name={name}
               dataKey={(row: SeriesRow) => row.values[name] ?? 0}
-              fill={MACHINE_COLORS[name] ?? NEUTRAL_COLOR}
+              fill={colors[name] ?? NEUTRAL_COLOR}
               radius={[4, 4, 0, 0]}
               maxBarSize={56}
               isAnimationActive={false}

@@ -24,6 +24,12 @@
   --machine-a: #1746ad;
   --machine-b: #0aa5df;
   --series-neutral: #575757;
+  --rail: #002c83;
+  --flow: #002c83;
+  --fault: #c8372d;
+  --warning: #d98a00;
+  --heat: #003fa3;
+  --heat-ink: #ffffff;
 }
 
 @theme inline {
@@ -31,6 +37,10 @@
   --color-brand: var(--brand);
   --color-brand-light: var(--brand-light);
   --color-graphite: var(--graphite);
+  --color-rail: var(--rail);
+  --color-flow: var(--flow);
+  --color-fault: var(--fault);
+  --color-warning: var(--warning);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -76,4 +86,10 @@
   --machine-a: #4069dc;
   --machine-b: #0aa5df;
   --series-neutral: #a9afb8;
+  --rail: #0d1b3d;
+  --flow: #0d1b3d;
+  --fault: #ec6a5f;
+  --warning: #e0a030;
+  --heat: #38bdf0;
+  --heat-ink: #06222e;
 }
