@@ -42,11 +42,11 @@ export function AppLayout() {
   const ThemeIcon = theme === 'light' ? Moon : Sun;
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[236px_minmax(0,1fr)]">
-      <header className="bg-rail text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+      <header className="bg-card border-b lg:border-r lg:border-b-0 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
         <div className="flex items-center justify-between gap-4 px-4 py-3 lg:block lg:px-5 lg:pt-6 lg:pb-5">
           <p className="leading-tight">
             <span className="block text-lg font-bold">{t('brandName')}</span>
-            <span className="text-brand-light text-sm font-medium">{t('productName')}</span>
+            <span className="text-muted-foreground text-sm font-medium">{t('productName')}</span>
           </p>
           <button
             type="button"
@@ -66,8 +66,9 @@ export function AppLayout() {
                   end
                   className={({ isActive }) =>
                     cn(
-                      'flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium whitespace-nowrap text-white/85 hover:bg-white/10',
-                      isActive && 'bg-white font-bold text-[#002c83] hover:bg-white',
+                      'flex h-11 items-center gap-3 rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground hover:bg-muted hover:text-foreground',
+                      isActive &&
+                        'bg-secondary text-primary hover:bg-secondary hover:text-primary font-bold',
                     )
                   }
                 >

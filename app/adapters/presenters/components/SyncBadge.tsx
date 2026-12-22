@@ -15,14 +15,14 @@ export function SyncBadge() {
   const options = useOptions();
   const sync = useSyncStatus();
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-white/80 lg:flex-col">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground lg:flex-col">
       {options.data?.lastDate != null && (
         <span>
           {t('dataUntil')} {formatDay(options.data.lastDate)}
         </span>
       )}
       {sync.data !== undefined && (
-        <span className={sync.data.state === 'delayed' ? 'font-bold text-[#ffd0cb]' : undefined}>
+        <span className={sync.data.state === 'delayed' ? 'text-destructive font-bold' : undefined}>
           {describe(sync.data)}
         </span>
       )}
