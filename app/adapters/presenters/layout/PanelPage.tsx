@@ -1,32 +1,40 @@
 import type { ReactNode } from 'react';
-import type { PanelQueryDto } from '../../../core/domain/dtos/panel-query.dto';
 import type { OptionsDto } from '../../../core/domain/dtos/options.dto';
-import { FilterBar } from '../components/FilterBar';
+import type { PanelQueryDto } from '../../../core/domain/dtos/panel-query.dto';
+import { FilterBar, type PanelFilterName } from '../components/FilterBar';
 import { StateMessage } from '../components/StateMessage';
 import { usePanelFilter } from '../hooks/usePanelFilter';
 import { useOptions } from '../hooks/usePanelQueries';
 
 interface PanelPageProps {
   readonly title: string;
-  readonly showGranularity?: boolean;
+  readonly shows?: readonly PanelFilterName[];
   readonly children: (query: PanelQueryDto) => ReactNode;
 }
 
-const MAIN = 'mx-auto flex max-w-[1500px] flex-col gap-4 px-4 py-4 sm:px-8 sm:py-6';
+const ALL: readonly PanelFilterName[] = ['machine', 'mixer', 'granularity'];
+const MAIN = 'flex flex-col gap-5 px-4 py-5 sm:px-8 sm:py-6';
 
 function Filtered({
   title,
-  showGranularity,
+  shows = ALL,
   children,
   options,
 }: PanelPageProps & {
   readonly options: OptionsDto;
 }) {
   const state = usePanelFilter(options);
+  // Filtro que a tela nao mostra tambem nao pode recortar os numeros dela as escondidas.
+  const query: PanelQueryDto = {
+    period: state.query.period,
+    machine: shows.includes('machine') ? state.query.machine : null,
+    mixer: shows.includes('mixer') ? state.query.mixer : null,
+    granularity: shows.includes('granularity') ? state.query.granularity : null,
+  };
   return (
     <>
-      <FilterBar title={title} options={options} state={state} showGranularity={showGranularity} />
-      <main className={MAIN}>{state.valid && children(state.query)}</main>
+      <FilterBar title={title} options={options} state={state} shows={shows} />
+      <main className={MAIN}>{state.valid && children(query)}</main>
     </>
   );
 }

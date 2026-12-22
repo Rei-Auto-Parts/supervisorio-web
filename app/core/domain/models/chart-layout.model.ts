@@ -1,9 +1,9 @@
 /** Medidas para o rotulo caber sempre em todo ponto; quando falta largura, o grafico rola. */
-const AXIS_WIDTH = 64;
-const VERTICAL_LABEL_WIDTH = 17;
+const AXIS_WIDTH = 60;
+const VERTICAL_LABEL_WIDTH = 15;
 const CHAR_WIDTH = 7;
-const MIN_BUCKET_WIDTH = 38;
-const BUCKET_GAP = 6;
+const MIN_BUCKET_WIDTH = 34;
+const BUCKET_GAP = 4;
 
 export interface ChartLayout {
   readonly width: number;
@@ -32,7 +32,7 @@ export function layoutBars(
 export function layoutLine(available: number, buckets: number, labels: readonly string[]): number {
   return Math.max(
     available,
-    AXIS_WIDTH + 32 + buckets * Math.max(MIN_BUCKET_WIDTH, longest(labels) + 4),
+    AXIS_WIDTH + 20 + buckets * Math.max(MIN_BUCKET_WIDTH, longest(labels) - 1),
   );
 }
 
@@ -55,12 +55,21 @@ export function lineTicks(values: ReadonlyArray<number | null>): number[] {
   );
 }
 
-/** No fundo de um vale o rotulo vai para baixo do ponto, longe da linha. */
-export function isValley(values: ReadonlyArray<number | null>, index: number): boolean {
+/** Fracao da altura do grafico a partir da qual a descida conta como vale. */
+const VALLEY_DEPTH = 0.1;
+
+/** No fundo de um vale o rotulo vai para baixo do ponto, longe da linha. `span` e o eixo todo. */
+export function isValley(
+  values: ReadonlyArray<number | null>,
+  index: number,
+  span: number,
+): boolean {
   const value = values[index];
   if (value === null || value === undefined) return false;
   const around = [values[index - 1], values[index + 1]].filter(
     (item): item is number => item !== null && item !== undefined,
   );
-  return around.length > 0 && around.reduce((sum, item) => sum + item - value, 0) > 0;
+  return (
+    around.length > 0 && around.reduce((sum, item) => sum + item - value, 0) > span * VALLEY_DEPTH
+  );
 }

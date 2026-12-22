@@ -8,5 +8,5 @@ it('deve montar a aplicacao no elemento recebido', async () => {
   const container = document.createElement('div');
   document.body.append(container);
   act(() => new WebEntry(buildDependencies(new FakePanelClient())).run(container));
-  expect(await screen.findByText('Rei Auto Parts | Supervisório')).toBeInTheDocument();
+  expect(await screen.findByText('Rei Auto Parts')).toBeInTheDocument();
 });

@@ -16,7 +16,7 @@ interface PeriodPickerProps {
 }
 
 const BUTTON =
-  'h-10 cursor-pointer rounded-md bg-white px-2 text-sm font-semibold text-[#242424] hover:bg-[#e4eefa] disabled:cursor-default disabled:opacity-50';
+  'h-10 cursor-pointer rounded-md bg-secondary px-2 text-sm font-semibold text-foreground hover:bg-border disabled:cursor-default disabled:opacity-50';
 const MONTHS = MONTH_NAMES.map((label, index) => ({
   value: String(index + 1).padStart(2, '0'),
   label,
@@ -79,7 +79,7 @@ function DateField({
         type="date"
         value={value}
         onChange={(event) => isDay(event.target.value) && onChange(event.target.value)}
-        className="h-10 rounded-md bg-white px-2 text-sm font-semibold text-[#242424]"
+        className="h-10 rounded-md bg-secondary px-2 text-sm font-semibold text-foreground"
       />
     </div>
   );

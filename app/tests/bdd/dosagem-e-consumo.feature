@@ -5,7 +5,7 @@ Funcionalidade: Dosagem e consumo
     Dado que o último dado é de "2026-11-27"
     Quando abro o painel
     Então o período mostrado é "01/11/2026 a 30/11/2026"
-    E o gráfico de moldes mostra o valor "1.035"
+    E o caminho da areia mostra "3.900 t"
 
   Cenário: escolher outro mês
     Dado que o último dado é de "2026-11-27"

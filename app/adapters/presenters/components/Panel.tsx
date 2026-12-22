@@ -21,7 +21,7 @@ export function Panel({ title, hint, aside, stale = false, children }: PanelProp
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-bold">{title}</h2>
+        <h2 className="text-lg font-bold tracking-tight">{title}</h2>
         {aside}
       </div>
       {hint !== undefined && <p className="text-muted-foreground text-sm">{hint}</p>}

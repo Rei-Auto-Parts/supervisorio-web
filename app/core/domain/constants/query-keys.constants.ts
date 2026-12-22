@@ -7,4 +7,10 @@ export const QUERY_KEYS = {
   dosingSummary: 'dosing-summary',
   dosingSeries: 'dosing-series',
   batches: 'batches',
+  flow: 'flow',
+  componentSeries: 'component-series',
+  pace: 'production-pace',
+  recipes: 'recipes',
+  alarms: 'alarms',
+  alarmSeries: 'alarm-series',
 } as const;

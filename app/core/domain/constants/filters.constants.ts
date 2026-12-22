@@ -15,5 +15,7 @@ export const FILTER_PARAMS = {
   mixer: 'misturador',
   granularity: 'agrupar',
   component: 'componente',
+  area: 'area',
+  alarm: 'alarme',
   page: 'pagina',
 } as const;

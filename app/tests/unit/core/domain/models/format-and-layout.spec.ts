@@ -7,6 +7,7 @@ import {
 } from '../../../../../core/domain/models/chart-layout.model';
 import {
   formatBucket,
+  formatMinutes,
   formatMoment,
   formatNumber,
   formatPeriod,
@@ -25,6 +26,18 @@ describe('format.model', () => {
     expect(formatSigned(-0.31)).toBe('−0,3%');
     expect(formatSigned(-0.04)).toBe('0,0%');
     expect(formatSigned(null)).toBe('—');
+  });
+
+  it('deve escrever duracoes curtas de ler', () => {
+    expect([null, 0, 0.75, 12.4, 60, 200, 7759].map(formatMinutes)).toEqual([
+      '—',
+      '0 min',
+      '45 s',
+      '12 min',
+      '1 h',
+      '3 h 20 min',
+      '129 h',
+    ]);
   });
 
   it('deve escrever datas sem passar por fuso', () => {
@@ -66,12 +79,13 @@ describe('chart-layout.model', () => {
   });
 
   it('deve reconhecer o vale para o rotulo ir para baixo', () => {
-    expect([0, 1, 2, 3].map((index) => isValley([5, 1, 4, null], index))).toEqual([
+    expect([0, 1, 2, 3].map((index) => isValley([5, 1, 4, null], index, 5))).toEqual([
       false,
       true,
       false,
       false,
     ]);
-    expect(isValley([5], 0)).toBe(false);
+    expect(isValley([5], 0, 5)).toBe(false);
+    expect(isValley([2.6, 2.5, 2.6], 1, 5)).toBe(false);
   });
 });

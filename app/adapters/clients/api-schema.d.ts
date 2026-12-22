@@ -137,10 +137,212 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/flow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Areia de cada misturador para cada moldadora */
+        get: operations["get_flow_api_flow_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/consumption/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consumo de cada componente ao longo do tempo */
+        get: operations["get_component_series_api_consumption_components_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/production/pace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ritmo por hora e intervalos sem molde */
+        get: operations["get_pace_api_production_pace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/recipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receitas usadas e ajustes feitos nelas */
+        get: operations["get_recipes_api_recipes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alarms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Totais, areas, ranking, horarios e alarmes sem normalizacao */
+        get: operations["get_alarms_api_alarms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alarms/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Falhas e avisos ao longo do tempo, ou de um alarme so */
+        get: operations["get_series_api_alarms_series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AlarmAreaDto */
+        AlarmAreaDto: {
+            /** Area */
+            area: string;
+            /** Faults */
+            faults: number;
+            /** Warnings */
+            warnings: number;
+            /** Fault Minutes */
+            fault_minutes: number;
+        };
+        /**
+         * AlarmCellDto
+         * @description Falhas somadas naquele dia da semana (1 = segunda) e hora.
+         */
+        AlarmCellDto: {
+            /** Weekday */
+            weekday: number;
+            /** Hour */
+            hour: number;
+            /** Faults */
+            faults: number;
+        };
+        /** AlarmPointDto */
+        AlarmPointDto: {
+            /**
+             * Bucket
+             * Format: date
+             */
+            bucket: string;
+            /** Faults */
+            faults: number;
+            /** Warnings */
+            warnings: number;
+            /** Fault Minutes */
+            fault_minutes: number;
+        };
+        /** AlarmRankDto */
+        AlarmRankDto: {
+            /** Tag */
+            tag: string;
+            /** Message */
+            message: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fault" | "warning";
+            /** Area */
+            area: string;
+            /** Occurrences */
+            occurrences: number;
+            /** Minutes */
+            minutes: number;
+            /** Typical S */
+            typical_s: number | null;
+            /**
+             * Last At
+             * Format: date-time
+             */
+            last_at: string;
+        };
+        /** AlarmSeriesDto */
+        AlarmSeriesDto: {
+            /**
+             * Granularity
+             * @enum {string}
+             */
+            granularity: "day" | "week" | "month" | "year";
+            /** Points */
+            points: components["schemas"]["AlarmPointDto"][];
+        };
+        /**
+         * AlarmTotalsDto
+         * @description `flickers` sao os que ligam e desligam no mesmo segundo; ficam fora dos demais numeros.
+         */
+        AlarmTotalsDto: {
+            period: components["schemas"]["PeriodDto"];
+            /** Faults */
+            faults: number;
+            /** Warnings */
+            warnings: number;
+            /** Flickers */
+            flickers: number;
+            /** Fault Minutes */
+            fault_minutes: number;
+        };
+        /** AlarmsDto */
+        AlarmsDto: {
+            current: components["schemas"]["AlarmTotalsDto"];
+            previous: components["schemas"]["AlarmTotalsDto"];
+            /** Areas */
+            areas: components["schemas"]["AlarmAreaDto"][];
+            /** Ranking */
+            ranking: components["schemas"]["AlarmRankDto"][];
+            /** Cells */
+            cells: components["schemas"]["AlarmCellDto"][];
+            /** Open */
+            open: components["schemas"]["OpenAlarmDto"][];
+        };
         /** BatchResponse */
         BatchResponse: {
             /** Source Id */
@@ -220,6 +422,30 @@ export interface components {
             /** Excess */
             excess: number | null;
         };
+        /** ComponentPointDto */
+        ComponentPointDto: {
+            /**
+             * Bucket
+             * Format: date
+             */
+            bucket: string;
+            /** Machine */
+            machine: string;
+            /** Component */
+            component: string;
+            /** Total */
+            total: number;
+        };
+        /** ComponentSeriesDto */
+        ComponentSeriesDto: {
+            /**
+             * Granularity
+             * @enum {string}
+             */
+            granularity: "day" | "week" | "month" | "year";
+            /** Points */
+            points: components["schemas"]["ComponentPointDto"][];
+        };
         /** ConsumptionPointResponse */
         ConsumptionPointResponse: {
             /**
@@ -286,6 +512,20 @@ export interface components {
             /** Previous */
             previous: components["schemas"]["ComponentDosingResponse"][];
         };
+        /**
+         * FlowLinkDto
+         * @description Areia que saiu de um misturador para uma moldadora.
+         */
+        FlowLinkDto: {
+            /** Mixer */
+            mixer: string;
+            /** Machine */
+            machine: string;
+            /** Batches */
+            batches: number;
+            /** Sand Kg */
+            sand_kg: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -303,6 +543,22 @@ export interface components {
              * @enum {string}
              */
             database: "up" | "down";
+        };
+        /**
+         * MachinePaceDto
+         * @description Ritmo da moldadora, em segundos entre registros, e o tempo em intervalos sem molde.
+         */
+        MachinePaceDto: {
+            /** Machine */
+            machine: string;
+            /** Typical Interval S */
+            typical_interval_s: number | null;
+            /** Slow Interval S */
+            slow_interval_s: number | null;
+            /** Pauses */
+            pauses: number;
+            /** Pause Minutes */
+            pause_minutes: number;
         };
         /** MachineResponse */
         MachineResponse: {
@@ -322,6 +578,28 @@ export interface components {
             /** Sand Kg */
             sand_kg: number;
         };
+        /**
+         * OpenAlarmDto
+         * @description Alarme cuja ultima ocorrencia no periodo nao tem normalizacao gravada.
+         */
+        OpenAlarmDto: {
+            /** Tag */
+            tag: string;
+            /** Message */
+            message: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fault" | "warning";
+            /** Area */
+            area: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+        };
         /** OptionsResponse */
         OptionsResponse: {
             /** First Date */
@@ -332,6 +610,71 @@ export interface components {
             machines: components["schemas"]["MachineResponse"][];
             /** Mixers */
             mixers: string[];
+        };
+        /**
+         * PaceCellDto
+         * @description Media de moldes por hora naquele dia da semana (1 = segunda) e hora.
+         */
+        PaceCellDto: {
+            /** Machine */
+            machine: string;
+            /** Weekday */
+            weekday: number;
+            /** Hour */
+            hour: number;
+            /** Molds Per Hour */
+            molds_per_hour: number;
+        };
+        /** PauseClassDto */
+        PauseClassDto: {
+            /** Machine */
+            machine: string;
+            /** From Minutes */
+            from_minutes: number;
+            /** To Minutes */
+            to_minutes: number | null;
+            /** Pauses */
+            pauses: number;
+            /** Minutes */
+            minutes: number;
+        };
+        /**
+         * PauseDto
+         * @description Intervalo sem molde. `alarm` e a falha mais longa que comecou nele: coincide, nao prova.
+         */
+        PauseDto: {
+            /** Machine */
+            machine: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Ended At
+             * Format: date-time
+             */
+            ended_at: string;
+            /** Minutes */
+            minutes: number;
+            /** Alarm */
+            alarm: string | null;
+        };
+        /**
+         * PeriodDto
+         * @description Dias inclusivos, em horario local da fabrica.
+         */
+        PeriodDto: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
         };
         /** PeriodResponse */
         PeriodResponse: {
@@ -353,6 +696,79 @@ export interface components {
             active_days: number;
             /** Machines */
             machines: components["schemas"]["MachineTotalsResponse"][];
+        };
+        /** ProductionPaceDto */
+        ProductionPaceDto: {
+            /** Machines */
+            machines: components["schemas"]["MachinePaceDto"][];
+            /** Cells */
+            cells: components["schemas"]["PaceCellDto"][];
+            /** Classes */
+            classes: components["schemas"]["PauseClassDto"][];
+            /** Longest */
+            longest: components["schemas"]["PauseDto"][];
+        };
+        /** RecipeChangeDto */
+        RecipeChangeDto: {
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+            /** Recipe */
+            recipe: string;
+            /** Mixer */
+            mixer: string;
+            /** Parameter */
+            parameter: string;
+            /** Before */
+            before: number;
+            /** After */
+            after: number;
+        };
+        /**
+         * RecipeDto
+         * @description Uso de uma receita num misturador, com o ajuste mais recente do periodo.
+         */
+        RecipeDto: {
+            /** Recipe */
+            recipe: string;
+            /** Mixer */
+            mixer: string;
+            /** Batches */
+            batches: number;
+            /**
+             * Last Used At
+             * Format: date-time
+             */
+            last_used_at: string;
+            /** Typical Cycle S */
+            typical_cycle_s: number | null;
+            /** Sand */
+            sand: number | null;
+            /** Bentonite */
+            bentonite: number | null;
+            /** Imported Bentonite */
+            imported_bentonite: number | null;
+            /** Coal */
+            coal: number | null;
+            /** Dextrin */
+            dextrin: number | null;
+            /** Water */
+            water: number | null;
+            /** Dry Mix S */
+            dry_mix_s: number | null;
+            /** Wet Mix S */
+            wet_mix_s: number | null;
+            /** Discharge S */
+            discharge_s: number | null;
+        };
+        /** RecipesDto */
+        RecipesDto: {
+            /** Recipes */
+            recipes: components["schemas"]["RecipeDto"][];
+            /** Changes */
+            changes: components["schemas"]["RecipeChangeDto"][];
         };
         /** SyncStatusResponse */
         SyncStatusResponse: {
@@ -644,6 +1060,236 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BatchesPageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flow_api_flow_get: {
+        parameters: {
+            query: {
+                /** @description Primeiro dia, inclusivo (AAAA-MM-DD) */
+                start: string;
+                /** @description Ultimo dia, inclusivo (AAAA-MM-DD) */
+                end: string;
+                /** @description Moldadora (repetivel); sem ela, as ativas */
+                machine?: string[] | null;
+                /** @description Misturador (repetivel); sem ele, todos */
+                mixer?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlowLinkDto"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_component_series_api_consumption_components_get: {
+        parameters: {
+            query: {
+                /** @description Sem ela, depende do tamanho do periodo */
+                granularity?: ("day" | "week" | "month" | "year") | null;
+                /** @description Primeiro dia, inclusivo (AAAA-MM-DD) */
+                start: string;
+                /** @description Ultimo dia, inclusivo (AAAA-MM-DD) */
+                end: string;
+                /** @description Moldadora (repetivel); sem ela, as ativas */
+                machine?: string[] | null;
+                /** @description Misturador (repetivel); sem ele, todos */
+                mixer?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComponentSeriesDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pace_api_production_pace_get: {
+        parameters: {
+            query: {
+                /** @description Primeiro dia, inclusivo (AAAA-MM-DD) */
+                start: string;
+                /** @description Ultimo dia, inclusivo (AAAA-MM-DD) */
+                end: string;
+                /** @description Moldadora (repetivel); sem ela, as ativas */
+                machine?: string[] | null;
+                /** @description Misturador (repetivel); sem ele, todos */
+                mixer?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionPaceDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_recipes_api_recipes_get: {
+        parameters: {
+            query: {
+                /** @description Primeiro dia, inclusivo (AAAA-MM-DD) */
+                start: string;
+                /** @description Ultimo dia, inclusivo (AAAA-MM-DD) */
+                end: string;
+                /** @description Moldadora (repetivel); sem ela, as ativas */
+                machine?: string[] | null;
+                /** @description Misturador (repetivel); sem ele, todos */
+                mixer?: string[] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipesDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_alarms_api_alarms_get: {
+        parameters: {
+            query: {
+                /** @description Area (repetivel); sem ela, todas */
+                area?: string[] | null;
+                /** @description Primeiro dia, inclusivo (AAAA-MM-DD) */
+                start: string;
+                /** @description Ultimo dia, inclusivo (AAAA-MM-DD) */
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlarmsDto"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_series_api_alarms_series_get: {
+        parameters: {
+            query: {
+                /** @description Area (repetivel); sem ela, todas */
+                area?: string[] | null;
+                /** @description Codigo do alarme */
+                tag?: string | null;
+                /** @description Sem ela, depende do tamanho do periodo */
+                granularity?: ("day" | "week" | "month" | "year") | null;
+                /** @description Primeiro dia, inclusivo (AAAA-MM-DD) */
+                start: string;
+                /** @description Ultimo dia, inclusivo (AAAA-MM-DD) */
+                end: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlarmSeriesDto"];
                 };
             };
             /** @description Validation Error */
